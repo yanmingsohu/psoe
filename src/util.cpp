@@ -9,6 +9,7 @@
 #include <list>
 #include <chrono>
 #include <thread>
+#include <cstdarg>
 
 #if defined(LINUX) || defined(MACOS)
 #include <sys/mman.h>
@@ -243,7 +244,8 @@ void print_code(const char* src) {
   for (char ch = src[i]; ch != '\0'; ch = src[++i]) {
     if (ch == '\n' || ch == '\r') {
       if (i > s) {
-        int len = min(i-s, sizeof(buf));
+        //int len = std::min(i-s, sizeof(buf));
+        int len = std::min(static_cast<size_t>(i - s), sizeof(buf));
         memcpy(buf, &src[s], len);
         buf[len] = '\0';
         printf(MAGENTA("%4d |")" %s\n", line, buf);
@@ -267,12 +269,14 @@ void print_hex(const char* title, u8* data, u32 size, s32 addrOffset) {
   buf.printf("%s\n", title);
   buf.printf("|----------|-");
   for (u32 i=0; i<0x10; ++i) {
-    buf.printf(" -%X", (s32(data + i) + addrOffset) & 0x0F);
+    s32 addr = static_cast<s32>(reinterpret_cast<uintptr_t>(data + i)) + addrOffset;
+    buf.printf(" -%X", addr & 0x0F);
   }
   buf.printf(" | ----------------");
 
   for (u8* i=data; i<data+size; i+=16) {
-    buf.printf("\n 0x%08X| ", s32(i) + addrOffset);
+    s32 addr = static_cast<s32>(reinterpret_cast<uintptr_t>(i)) + addrOffset;
+    buf.printf("\n 0x%08X| ", addr);
 
     for (u8* j=i; j<i+16; ++j) {
       buf.printf(" %02X", *j);
@@ -350,7 +354,8 @@ u32 add_us(u32 a, s32 b) {
 // 写入的总长度不能超过 1000(内部缓冲区) 否则直接输出到 stdout
 void PrintfBuf::printf(const char* fmt, ...) {
   va_list __args;
-  __crt_va_start(__args, fmt);
+  va_start(__args, fmt);
+  
   const int ls = sizeof(buf) - wc;
   int cu = vsnprintf(buf + wc, ls, fmt, __args);
 
@@ -367,7 +372,7 @@ void PrintfBuf::printf(const char* fmt, ...) {
   } else {
     wc += cu;
   }
-  __crt_va_end(__args);
+  va_end(__args);
 }
 
 

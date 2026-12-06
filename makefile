@@ -1,23 +1,25 @@
 CC = gcc
 CXX = g++
 
+LIB_INC = -I"deps/glfw/include" -I"deps/glad/include" -I"deps/libcdio/include" -I"deps/rtaudio/include"
 CPPFLAGS = -Isrc
-CFLAGS = -O2 -Wall -Wextra 
-CXXFLAGS = -O2 -Wall -Wextra -std=gnu++14
+CFLAGS = -O2 -Wall -Wextra $(LIB_INC) 
+CXXFLAGS = -O2 -Wall -Wextra -std=gnu++14 $(LIB_INC)
 #LDFLAGS = -lgcc
-LDFLAGS = 
+LDFLAGS = -Lbin/lib -lglfw3 -lopengl32 -lgdi32
 
 BINARY = bin/ps1
 OBJPATH = bin/obj
 SOURCES =
 
-# ===--- setting SOURCES ---=== #
-include src/test/makefile
+# ===--- setting SOURCES var ---=== #
 include src/makefile
+include src/test/makefile
 
 
-OBJECTS = $(patsubst %.c, %.o, $(patsubst %.cpp, $(OBJPATH)/%.o, $(SOURCES)))
+OBJECTS = $(patsubst %.c,%.o,$(patsubst %.cpp,$(OBJPATH)/%.o,$(SOURCES)))
 DEPS = $(OBJECTS:.o=.d)
+
 
 all: init $(BINARY)
 	@echo "\x1b[30;47mBuild over\x1b[0m\n"

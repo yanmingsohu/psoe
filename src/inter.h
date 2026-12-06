@@ -5,7 +5,7 @@
 #include "mem.h"
 #include "bus.h"
 #include "gte.h"
-#include "time.h"
+#include "time_.h"
 
 namespace ps1e {
 

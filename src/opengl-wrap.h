@@ -5,7 +5,9 @@
 namespace ps1e {
 
 #define _extruct(s) s
-#define _conn_name(a, b) _extruct(a)##_extruct(b)
+#define _conn_tk(a, b) a##b
+#define _conn_tk_expand(a, b) _conn_tk(a, b)
+#define _conn_name(a, b) _conn_tk_expand(_extruct(a), _extruct(b))
 #define gl_scope(x)  auto _conn_name(__gl_scope_, __COUNTER__) = _gl_scope(x);
 
 typedef u32 GLHANDLE;

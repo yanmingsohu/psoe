@@ -97,7 +97,7 @@ union DMAIrq {
   };
 
   struct{
-    u32 _0        : 15;
+    u32 _1        : 15;
     u32 _force    : 1;
     u32 dd_enable : 7;
     u32 _mst_enb  : 1;

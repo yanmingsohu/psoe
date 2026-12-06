@@ -39,6 +39,7 @@ If the simulator can be run, the following assumptions will be verified:
 * [OpenGL Tutorial](http://www.opengl-tutorial.org/)
 * [GUN libcdio](https://www.gnu.org/software/libcdio/libcdio.html)
 * [MIPS lwl/lwr](https://stackoverflow.com/questions/57522055/what-do-the-mips-load-word-left-lwl-and-load-word-right-lwr-instructions-do)
+* [Collection of PlayStation 1 tests for emulator development](https://github.com/JaCzekanski/ps1-tests)
 
 
 # Dependents

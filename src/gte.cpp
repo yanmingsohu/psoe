@@ -94,7 +94,7 @@ void GteVectorXY::write(u32 d) {
 u32 GteVectorXY::read() {
   s16 x = fx;
   s16 y = fy;
-  return x & (((s32) y) << 16);
+  return (x & 0xffff) | (((s32)(y & 0xffff)) << 16);
 }
 
 
@@ -260,7 +260,7 @@ void GteLeadingZeroes::write(u32 d) {
   fn(16, sz0,  d) \
   fn(17, sz1,  d) \
   fn(18, sz2,  d) \
-  fn(19, sxyp, d) \
+  fn(19, sz3,  d) \
   fn(20, rgb0, d) \
   fn(21, rgb1, d) \
   fn(22, rgb2, d) \
@@ -512,7 +512,7 @@ void GTE::write_xy_fifo(float x, float y) {
   if (y > 0x3ff) {
     y = 0x3ff;
     flag.set(GteReg63Error::Sy2);
-  } else if (y > -0x400) {
+  } else if (y < -0x400) {
     y = -0x400;
     flag.set(GteReg63Error::Sy2);
   }
@@ -561,7 +561,7 @@ float GTE::overflow_div1() {
 
 
 void GTE::RTPS(GteCommand c) {
-  PerspectiveTransform(c, sxy0, sz0);
+  PerspectiveTransform(c, sxy1, sz1);
 }
 
 
@@ -817,6 +817,7 @@ void GTE::INTPL(GteCommand c) {
   float m1 = ir1.v + ir0.v * (rfc.v - ir1.v);
   float m2 = ir2.v + ir0.v * (gfc.v - ir2.v);
   float m3 = ir3.v + ir0.v * (bfc.v - ir3.v);
+  write_ir_mac123(c, m1, m2, m3);
   write_color_fifo();
 }
 

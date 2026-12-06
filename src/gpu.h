@@ -8,7 +8,7 @@
 #include "bus.h"
 #include "opengl-wrap.h"
 #include "otc.h"
-#include "time.h"
+#include "time_.h"
 
 #define GPU_DEBUG_INFO
 struct GLFWwindow;

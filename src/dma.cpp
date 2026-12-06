@@ -1,6 +1,7 @@
 ﻿#include <stdexcept> 
 #include <thread>
 #include <mutex>
+#include <condition_variable>
 #include "dma.h"
 #include "mem.h"
 #include "bus.h"

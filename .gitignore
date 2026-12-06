@@ -17,6 +17,7 @@ ps-exe/*.o
 ps-exe/*.cue
 deps/*/**
 ps-exe/psx-hardware-tests-master
+glfw-3.5.1
 
 *.dll
 *.db

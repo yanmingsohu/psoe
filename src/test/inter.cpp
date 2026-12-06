@@ -6,7 +6,7 @@
 #include "../serial_port.h"
 #include "../otc.h"
 #include "../cdrom.h"
-#include "../time.h"
+#include "../time_.h"
 #include <conio.h>
 #include <mutex>
 #include <condition_variable>
@@ -38,6 +38,7 @@ static void test_mips_inter() {
   const char *image[] = {
     "d:/ps1e/ps-exe/Raiden Project, The (Europe).cue",
     "d:/ps1e/ps-exe/PS One Demo Disc 02 (Europe) (En,Fr,De,Es,It).cue",
+    "d:/ps1e/ps-exe/Beatmania (Europe).cue",
   };
   const char *biosf[] = { 
     "H:\\EMU-console\\PlayStation1\\bios\\SCPH1000.BIN", //0
@@ -62,7 +63,7 @@ static void test_mips_inter() {
   OrderingTables otc(bus);
   SerialPort spi(bus);
   CdDrive dri;
-  dri.loadImage(image[0]);
+  dri.loadImage(image[2]);
   CDrom cdrom(bus, dri);
 
   R3000A cpu(bus, ti);
@@ -213,7 +214,9 @@ wait_input:
 
         case 's':
           if (inputHexVal("Show SPU mem Address HEX:", address)) {
-            print_hex("SPU MEM", spu.get_spu_mem()+address, 128, address-s32(spu.get_spu_mem()));
+            s32 offset = static_cast<s32>(address - reinterpret_cast<ptrdiff_t>(spu.get_spu_mem()));
+            print_hex("SPU MEM", spu.get_spu_mem() + address, 128, offset);
+            //print_hex("SPU MEM", spu.get_spu_mem()+address, 128, address-s32(spu.get_spu_mem()));
           }
           goto wait_input;
 

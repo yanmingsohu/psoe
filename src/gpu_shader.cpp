@@ -1,11 +1,12 @@
 ﻿#include "gpu_shader.h" 
 #include "gpu.h"
+#include <string>
 
 namespace ps1e {
 
 #define GSGL_VERSION "#version 330 core\n"
 
-#define VertexShaderHeader GSGL_VERSION R"shader(
+static std::string VertexShaderHeader = GSGL_VERSION R"shader(
 uniform uint frame_width;
 uniform uint frame_height;
 uniform int offx;
@@ -60,10 +61,10 @@ vec2 to_textcoord(uint coord, uint page, uint textwin) {
 }
 
 
-)shader"
+)shader";
 
 
-#define TextureFragShaderHeader  GSGL_VERSION R"shader(
+static std::string TextureFragShaderHeader = GSGL_VERSION R"shader(
 uniform uint page;
 uniform uint clut;
 uniform float transparent;
@@ -149,11 +150,11 @@ vec4 texture_mode(sampler2D text, vec2 coord) {
       return texture_ps_pix(text, coord);
   }
 }
-)shader"
+)shader";
 
 // ---------- ---------- Mono color polygon shader
 
-static ShaderSrc mono_color_polygon_vertex = VertexShaderHeader R"shader(
+static std::string mono_color_polygon_vertex = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 uniform uint ps_color;
 out vec4 oColor;
@@ -165,7 +166,7 @@ void main() {
 )shader";
 
 
-static ShaderSrc color_direct_frag = R"shader(
+static std::string color_direct_frag = R"shader(
 #version 330 core
 out vec4 FragColor;
 in vec4 oColor;
@@ -177,7 +178,7 @@ void main() {
 
 // ---------- ---------- Mono color with texture polygon shader
 
-static ShaderSrc texture_mono_color_poly_v = VertexShaderHeader R"shader(
+static std::string texture_mono_color_poly_v = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 layout (location = 1) in uint coord;
 uniform uint ps_color;
@@ -195,7 +196,7 @@ void main() {
 )shader";
 
 
-static ShaderSrc texture_color_f = TextureFragShaderHeader R"shader(
+static std::string texture_color_f = TextureFragShaderHeader + R"shader(
 out vec4 FragColor;
 in vec4 oColor;
 in vec2 oCoord;
@@ -208,7 +209,7 @@ void main() {
 )shader";
 
 
-static ShaderSrc texture_only_f = TextureFragShaderHeader R"shader(
+static std::string texture_only_f = TextureFragShaderHeader + R"shader(
 out vec4 FragColor;
 in vec4 oColor;
 in vec2 oCoord;
@@ -222,7 +223,7 @@ void main() {
 
 // ---------- ---------- Shaded Polygon
 
-static ShaderSrc shaded_polygon_v = VertexShaderHeader R"shader(
+static std::string shaded_polygon_v = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 layout (location = 1) in uint ps_color;
 out vec4 oColor;
@@ -235,7 +236,7 @@ void main() {
 
 // ---------- ---------- Shaded Polygon With Texture
 
-static ShaderSrc shaded_polygon_texture_v = VertexShaderHeader R"shader(
+static std::string shaded_polygon_texture_v = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 layout (location = 1) in uint ps_color;
 layout (location = 2) in uint coord;
@@ -254,7 +255,7 @@ void main() {
 
 // ---------- ---------- Fill Rectangle
 
-static ShaderSrc fill_rect_v = VertexShaderHeader R"shader(
+static std::string fill_rect_v = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 uniform uint ps_color;
 out vec4 oColor;
@@ -269,7 +270,7 @@ void main() {
 
 // ---------- ---------- Draw texture to screen, direct pos/coord
 
-static ShaderSrc copy_texture_v = VertexShaderHeader R"shader(
+static std::string copy_texture_v = VertexShaderHeader + R"shader(
 layout (location = 0) in uint pos;
 layout (location = 1) in uint coord;
 out vec2 TexCoord;
@@ -287,7 +288,7 @@ void main() {
 
 // ---------- ---------- Shader for virtual ps ram (frame buffer)
 
-static ShaderSrc draw_virtual_screen_vertex = GSGL_VERSION R"shader(
+static std::string draw_virtual_screen_vertex = GSGL_VERSION R"shader(
 layout (location = 0) in vec2 pos;
 layout (location = 1) in vec2 coord;
 out vec2 TexCoord;
@@ -299,7 +300,7 @@ void main() {
 )shader";
 
 
-static ShaderSrc draw_texture_frag = GSGL_VERSION R"shader(
+static std::string draw_texture_frag = GSGL_VERSION R"shader(
 out vec4 FragColor;
 uniform sampler2D text;
 in vec2 TexCoord;
@@ -310,27 +311,27 @@ void main() {
 )shader";
 
 
-ShaderSrc MonoColorShader::vertex = mono_color_polygon_vertex;
-ShaderSrc MonoColorShader::frag = color_direct_frag;
+ShaderSrc MonoColorShader::vertex = mono_color_polygon_vertex.c_str();
+ShaderSrc MonoColorShader::frag = color_direct_frag.c_str();
 
-ShaderSrc VirtualScreenShader::vertex = draw_virtual_screen_vertex;
-ShaderSrc VirtualScreenShader::frag = draw_texture_frag;
+ShaderSrc VirtualScreenShader::vertex = draw_virtual_screen_vertex.c_str();
+ShaderSrc VirtualScreenShader::frag = draw_texture_frag.c_str();
 
-ShaderSrc MonoColorTextureMixShader::vertex = texture_mono_color_poly_v;
-ShaderSrc MonoColorTextureMixShader::frag_with_color = texture_color_f;
-ShaderSrc MonoColorTextureMixShader::frag_no_color = texture_only_f;
+ShaderSrc MonoColorTextureMixShader::vertex = texture_mono_color_poly_v.c_str();
+ShaderSrc MonoColorTextureMixShader::frag_with_color = texture_color_f.c_str();
+ShaderSrc MonoColorTextureMixShader::frag_no_color = texture_only_f.c_str();
 
-ShaderSrc ShadedColorShader::vertex = shaded_polygon_v;
-ShaderSrc ShadedColorShader::frag = color_direct_frag;
+ShaderSrc ShadedColorShader::vertex = shaded_polygon_v.c_str();
+ShaderSrc ShadedColorShader::frag = color_direct_frag.c_str();
 
-ShaderSrc ShadedColorTextureMixShader::vertex = shaded_polygon_texture_v;
-ShaderSrc ShadedColorTextureMixShader::frag = texture_color_f;
+ShaderSrc ShadedColorTextureMixShader::vertex = shaded_polygon_texture_v.c_str();
+ShaderSrc ShadedColorTextureMixShader::frag = texture_color_f.c_str();
 
-ShaderSrc FillRectShader::vertex = fill_rect_v;
-ShaderSrc FillRectShader::frag = color_direct_frag;
+ShaderSrc FillRectShader::vertex = fill_rect_v.c_str();
+ShaderSrc FillRectShader::frag = color_direct_frag.c_str();
 
-ShaderSrc CopyTextureShader::vertex = copy_texture_v;
-ShaderSrc CopyTextureShader::frag = draw_texture_frag;
+ShaderSrc CopyTextureShader::vertex = copy_texture_v.c_str();
+ShaderSrc CopyTextureShader::frag = draw_texture_frag.c_str();
 
 
 }

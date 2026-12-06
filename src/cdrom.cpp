@@ -9,6 +9,7 @@
 #include <cdio/util.h>
 #include <cdio/logging.h>
 #include <chrono>
+#include <string.h>
 
 namespace ps1e {
 

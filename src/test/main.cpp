@@ -1,9 +1,10 @@
 ﻿#include <string.h>
 #include <cstdlib>
-#include <Windows.h>
+#include <windows.h>
 
 #include "test.h"
 #include "../gpu.h"
+
 
 using namespace ps1e;
 using namespace ps1e_t;
@@ -35,6 +36,10 @@ int main() {
   }
 
 #ifdef WIN_NT
+  #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+  #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0
+  #endif
+
   SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE)
       , ENABLE_VIRTUAL_TERMINAL_PROCESSING 
       | ENABLE_PROCESSED_OUTPUT
